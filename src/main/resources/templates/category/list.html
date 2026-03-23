@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="content">
+    <div class="theme-card">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <h1 class="section-title">Danh sách danh mục</h1>
+                <p class="section-subtitle">Quản lý các danh mục sản phẩm trong hệ thống</p>
+            </div>
+
+            <a th:href="@{/categories/add}" class="btn btn-pink">
+                <i class="bi bi-plus-circle me-1"></i> Tạo danh mục mới
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-theme align-middle">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tên danh mục</th>
+                    <th style="width: 180px;">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="category, iterStat : ${categories}">
+                    <th th:text="${iterStat.count}"></th>
+                    <td class="fw-semibold" th:text="${category.name}"></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a th:href="@{/categories/edit/{id}(id=${category.id})}"
+                               class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                            </a>
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm"
+                                    th:attr="data-id=${category.id}"
+                                    onclick="deleteCategory(this)">
+                                <i class="bi bi-trash3 me-1"></i>Xóa
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(categories)}">
+                    <td colspan="3" class="empty-box">
+                        Chưa có danh mục nào. Hãy tạo mới.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function deleteCategory(btn) {
+            if (!confirm('Bạn có chắc muốn xóa danh mục này?')) return;
+
+            var id = btn.getAttribute('data-id');
+
+            fetch('/categories/delete/' + id, { method: 'DELETE' })
+                .then(function(res) {
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Xóa thất bại! Status: ' + res.status);
+                    }
+                })
+                .catch(function(err) {
+                    alert('Lỗi kết nối: ' + err);
+                });
+        }
+    </script>
+</div>
+
+</body>
+</html>

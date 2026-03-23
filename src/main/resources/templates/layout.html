@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Quản lý sản phẩm'">Quản lý sản phẩm</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <style>
+        :root {
+            --pink-main: #e83e8c;
+            --pink-dark: #c2185b;
+            --pink-soft: #ffd6e7;
+            --pink-bg: #fff4f8;
+            --pink-card: #ffffff;
+            --text-main: #4a2940;
+            --border-soft: #f3bfd4;
+        }
+
+        body {
+            background: linear-gradient(180deg, #fff0f6 0%, #fff8fb 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-navbar {
+            background: linear-gradient(90deg, var(--pink-main), #ff6fa8);
+            box-shadow: 0 6px 18px rgba(232, 62, 140, 0.18);
+        }
+
+        .navbar-brand,
+        .nav-link,
+        .navbar .btn-link {
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            opacity: 0.9;
+        }
+
+        .page-wrapper {
+            padding-top: 28px;
+            padding-bottom: 32px;
+        }
+
+        .theme-card {
+            background: var(--pink-card);
+            border: 1px solid #ffd9e8;
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(232, 62, 140, 0.08);
+            padding: 24px;
+        }
+
+        .section-title {
+            color: var(--pink-dark);
+            font-weight: 800;
+            margin-bottom: 0;
+        }
+
+        .section-subtitle {
+            color: #8b5d74;
+            margin-top: 6px;
+            margin-bottom: 0;
+        }
+
+        .btn-pink {
+            background: var(--pink-main);
+            border-color: var(--pink-main);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .btn-pink:hover,
+        .btn-pink:focus {
+            background: var(--pink-dark);
+            border-color: var(--pink-dark);
+            color: #fff;
+        }
+
+        .btn-soft-pink {
+            background: #fff0f6;
+            border: 1px solid #f3b4cf;
+            color: var(--pink-dark);
+            font-weight: 600;
+        }
+
+        .btn-soft-pink:hover {
+            background: #ffe3ee;
+            color: var(--pink-dark);
+        }
+
+        .btn-warning,
+        .btn-danger,
+        .btn-success,
+        .btn-secondary,
+        .btn-primary {
+            font-weight: 600;
+            border-radius: 12px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 14px;
+            border: 1px solid #efc4d6;
+            min-height: 46px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--pink-main);
+            box-shadow: 0 0 0 0.2rem rgba(232, 62, 140, 0.18);
+        }
+
+        .table-theme {
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: #fff7fa;
+            --bs-table-hover-bg: #fff0f6;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .table-theme thead th {
+            background: #ffe3ef;
+            color: var(--pink-dark);
+            border-bottom: none;
+            font-weight: 700;
+        }
+
+        .table-theme td,
+        .table-theme th {
+            border-color: #f7d4e2;
+        }
+
+        .img-thumb {
+            border-radius: 16px;
+            object-fit: cover;
+            border: 1px solid #f4cade;
+            background: #fff;
+            padding: 4px;
+        }
+
+        .pagination-box {
+            background: #fff8fb;
+            border: 1px solid #f6d6e4;
+            border-radius: 16px;
+            padding: 14px 18px;
+        }
+
+        .footer-theme {
+            background: #fff0f6;
+            border-top: 1px solid #f4cade;
+            color: #8a5972;
+        }
+
+        .empty-box {
+            padding: 28px;
+            text-align: center;
+            color: #9a6f83;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg main-navbar">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/products}">
+            <i class="bi bi-bag-heart-fill me-2"></i>QL Sản phẩm
+        </a>
+
+        <button class="navbar-toggler border-0 shadow-none" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="bi bi-list text-white fs-3"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/products}">
+                        <i class="bi bi-grid me-1"></i>Sản phẩm
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/categories}">
+                        <i class="bi bi-tags me-1"></i>Danh mục
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/cart}">
+                        <i class="bi bi-cart3 me-1"></i>Giỏ hàng
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container page-wrapper">
+    <div th:replace="~{__${content}__}">
+        <div class="theme-card text-center">Không có nội dung</div>
+    </div>
+</main>
+
+<footer class="footer-theme py-4 mt-4">
+    <div class="container text-center">
+        <span>&copy; 2025 - Spring Boot JPA | Giao diện tone hồng</span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

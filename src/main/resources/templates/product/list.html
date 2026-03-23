@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="content">
+    <div class="theme-card">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <h1 class="section-title">Danh sách sản phẩm</h1>
+                <p class="section-subtitle">Quản lý, tìm kiếm, lọc và thêm sản phẩm vào giỏ hàng</p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/cart}" class="btn btn-success">
+                    <i class="bi bi-cart3 me-1"></i> Xem giỏ hàng
+                </a>
+                <a th:href="@{/products/add}" class="btn btn-pink">
+                    <i class="bi bi-plus-circle me-1"></i> Tạo sản phẩm mới
+                </a>
+            </div>
+        </div>
+
+        <form th:action="@{/products}" method="get" class="row g-3 mb-4">
+            <div class="col-lg-4">
+                <input type="text"
+                       name="keyword"
+                       class="form-control"
+                       placeholder="Tìm theo tên sản phẩm..."
+                       th:value="${keyword}">
+            </div>
+
+            <div class="col-lg-3">
+                <select name="categoryId" class="form-select">
+                    <option value="">Tất cả danh mục</option>
+                    <option th:each="c : ${categories}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${categoryId != null and categoryId == c.id}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-lg-3">
+                <select name="sort" class="form-select">
+                    <option value="asc" th:selected="${sort == 'asc'}">Giá tăng dần</option>
+                    <option value="desc" th:selected="${sort == 'desc'}">Giá giảm dần</option>
+                </select>
+            </div>
+
+            <div class="col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-pink w-100">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a th:href="@{/products}" class="btn btn-soft-pink w-100">Reset</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-theme align-middle">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Hình ảnh</th>
+                    <th>Giá</th>
+                    <th>Danh mục</th>
+                    <th style="width: 280px;">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product, iterStat : ${products}">
+                    <th th:text="${productPage.number * 5 + iterStat.count}"></th>
+                    <td class="fw-semibold" th:text="${product.name}"></td>
+                    <td>
+                        <img th:if="${product.image != null}"
+                             th:src="${product.image}"
+                             alt="Product Image"
+                             width="130"
+                             height="95"
+                             class="img-thumb">
+                        <span th:if="${product.image == null}" class="text-muted">Không có ảnh</span>
+                    </td>
+                    <td class="fw-semibold text-danger" th:text="${product.price} + ' VNĐ'"></td>
+                    <td th:text="${product.category != null ? product.category.name : 'Chưa phân loại'}"></td>
+                    <td>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a th:href="@{/products/edit/{id}(id=${product.id})}"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil-square me-1"></i>Sửa
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        th:attr="data-id=${product.id}"
+                                        onclick="deleteProduct(this)">
+                                    <i class="bi bi-trash3 me-1"></i>Xóa
+                                </button>
+                            </div>
+
+                            <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" class="d-flex gap-2">
+                                <input type="number"
+                                       name="quantity"
+                                       value="1"
+                                       min="1"
+                                       class="form-control form-control-sm"
+                                       style="max-width: 90px;">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-cart-plus me-1"></i>Thêm giỏ hàng
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(products)}">
+                    <td colspan="6" class="empty-box">
+                        Không tìm thấy sản phẩm nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-box d-flex justify-content-between align-items-center mt-4"
+             th:if="${productPage.totalPages > 0}">
+            <a class="btn btn-soft-pink"
+               th:if="${productPage.hasPrevious()}"
+               th:href="@{/products(page=${productPage.number - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">
+                <i class="bi bi-arrow-left me-1"></i>Previous
+            </a>
+            <span th:if="${!productPage.hasPrevious()}"></span>
+
+            <span class="fw-semibold">
+                Trang <span th:text="${productPage.number + 1}"></span>
+                /
+                <span th:text="${productPage.totalPages}"></span>
+            </span>
+
+            <a class="btn btn-soft-pink"
+               th:if="${productPage.hasNext()}"
+               th:href="@{/products(page=${productPage.number + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">
+                Next<i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <span th:if="${!productPage.hasNext()}"></span>
+        </div>
+    </div>
+
+    <script>
+        function deleteProduct(btn) {
+            if (!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+
+            var id = btn.getAttribute('data-id');
+
+            fetch('/products/delete/' + id, { method: 'DELETE' })
+                .then(function(res) {
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Xóa thất bại! Status: ' + res.status);
+                    }
+                })
+                .catch(function(err) {
+                    alert('Lỗi kết nối: ' + err);
+                });
+        }
+    </script>
+</div>
+
+</body>
+</html>
